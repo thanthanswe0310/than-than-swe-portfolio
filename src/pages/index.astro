@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile, impactMetrics, skillGroups } from '../data/profile';
+import { withBase } from '../utils/url';
+
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <div class="container">
+    <section class="hero">
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{profile.availability}</span>
+      </div>
+
+      <h1>
+        {profile.name}<br />
+        <span style="color: var(--text-muted); font-weight: 600;">{profile.title}</span>
+      </h1>
+
+      <p class="hero-subtitle">{profile.headline}</p>
+
+      <div class="hero-actions">
+        <a href={withBase('/projects')} class="btn btn-primary">Explore Case Studies</a>
+        <a href={withBase('/blog')} class="btn">Read Technical Blog</a>
+        <a href={withBase('/about')} class="btn">Experience &amp; Skills</a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" class="btn">GitHub ↗</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="btn">LinkedIn ↗</a>
+      </div>
+    </section>
+
+    <section aria-label="Career impact metrics">
+      <div class="metrics-grid">
+        {
+          impactMetrics.map((m) => (
+            <div class="metric-card">
+              <div class="metric-value">{m.value}</div>
+              <div class="metric-label">{m.label}</div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Featured Projects</h2>
+        <a href={withBase('/projects')} class="section-link">All projects →</a>
+      </div>
+
+      <div class="card-grid">
+        {
+          projects.map((project) => (
+            <a href={withBase(`/projects/${project.id}`)} class="card">
+              <div class="card-meta">
+                <span class="category-tag">{project.data.category}</span>
+                <span>{project.data.period}</span>
+              </div>
+              <h3>{project.data.title}</h3>
+              <p>{project.data.summary}</p>
+              <div class="card-metrics">
+                {project.data.metrics.slice(0, 2).map((metric) => (
+                  <span class="mini-metric">
+                    <strong>{metric.value}</strong> {metric.label}
+                  </span>
+                ))}
+              </div>
+              <div class="stack-list">
+                {project.data.stack.slice(0, 5).map((tech) => (
+                  <span class="badge">{tech}</span>
+                ))}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Latest Technical Writing</h2>
+        <a href={withBase('/blog')} class="section-link">All articles →</a>
+      </div>
+
+      <div class="card-grid">
+        {
+          posts.map((post) => (
+            <a href={withBase(`/blog/${post.id}`)} class="card">
+              <div class="card-meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {post.data.pubDate.toLocaleDateString('en-CA', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </time>
+                <span>{post.data.readingTime}</span>
+              </div>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+              <div class="stack-list">
+                {post.data.tags.map((tag) => (
+                  <span class="badge">#{tag}</span>
+                ))}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Core Technical Stack</h2>
+        <a href={withBase('/about')} class="section-link">Full background →</a>
+      </div>
+
+      <div class="skills-grid">
+        {
+          skillGroups.map((group) => (
+            <div class="skill-card">
+              <h3>{group.category}</h3>
+              <div class="stack-list">
+                {group.skills.map((skill) => (
+                  <span class="badge">{skill}</span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

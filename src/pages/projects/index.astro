@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+import { withBase } from '../../utils/url';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const categories = ['All', 'ML & Sensor Fusion', 'Data Engineering', 'Computer Vision'];
+---
+
+<BaseLayout
+  title={`Projects — ${profile.name}`}
+  description="Production AI, real-time ML sensor fusion, computer vision, and AWS data engineering case studies."
+>
+  <div class="container">
+    <div class="article-header">
+      <span class="category-tag">Case Studies</span>
+      <h1>Engineering Projects</h1>
+      <p class="article-lead">
+        End-to-end production systems spanning real-time 3D sensor fusion, high-frequency ML
+        serving, enterprise AWS data lakes, and industrial computer vision.
+      </p>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="Filter projects by category">
+      {
+        categories.map((category, idx) => (
+          <button
+            type="button"
+            class:list={['filter-btn', { active: idx === 0 }]}
+            data-filter={category}
+          >
+            {category}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="card-grid" id="projects-grid">
+      {
+        projects.map((project) => (
+          <a
+            href={withBase(`/projects/${project.id}`)}
+            class="card project-card"
+            data-category={project.data.category}
+          >
+            <div class="card-meta">
+              <span class="category-tag">{project.data.category}</span>
+              <span>{project.data.period}</span>
+            </div>
+            <h3>{project.data.title}</h3>
+            <p>{project.data.summary}</p>
+            <div class="card-metrics">
+              {project.data.metrics.map((metric) => (
+                <span class="mini-metric">
+                  <strong>{metric.value}</strong> {metric.label}
+                </span>
+              ))}
+            </div>
+            <div class="stack-list">
+              {project.data.stack.map((tech) => (
+                <span class="badge">{tech}</span>
+              ))}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.project-card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-filter');
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const visible = selected === 'All' || cat === selected;
+          card.style.display = visible ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

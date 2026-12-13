@@ -1,0 +1,129 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${profile.name} — ${profile.title}`,
+  description = profile.headline,
+} = Astro.props;
+
+const normalizedCurrent = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const navItems = [
+  { path: '/', label: 'Home' },
+  { path: '/projects', label: 'Projects' },
+  { path: '/blog', label: 'Blog' },
+  { path: '/about', label: 'About' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${profile.name} Blog`}
+      href={withBase('/rss.xml')}
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    <script is:inline>
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={withBase('/')} class="brand">
+          <span class="brand-mark">{profile.initials}</span>
+          <span>{profile.name}</span>
+        </a>
+
+        <nav class="nav" aria-label="Main navigation">
+          {
+            navItems.map((item) => {
+              const href = withBase(item.path);
+              const normalizedHref = href.replace(/\/+$/, '') || '/';
+              const isActive =
+                item.path === '/'
+                  ? normalizedCurrent === normalizedHref
+                  : normalizedCurrent === normalizedHref ||
+                    normalizedCurrent.startsWith(`${normalizedHref}/`);
+              return (
+                <a href={href} class:list={['nav-link', { active: isActive }]}>
+                  {item.label}
+                </a>
+              );
+            })
+          }
+          <button
+            id="theme-toggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            title="Toggle color theme"
+          >
+            <span id="theme-icon">◐</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          © {new Date().getFullYear()} {profile.name} · Built with Astro &amp; hosted free on GitHub Pages
+        </div>
+        <div class="footer-links">
+          <a href={`mailto:${profile.email}`}>Email</a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={withBase('/rss.xml')}>RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      const updateIcon = () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        if (icon) icon.textContent = current === 'dark' ? '☀' : '☾';
+      };
+      updateIcon();
+      btn?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateIcon();
+      });
+    </script>
+  </body>
+</html>

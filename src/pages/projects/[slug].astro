@@ -1,0 +1,86 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout
+  title={`${project.data.title} — ${profile.name}`}
+  description={project.data.summary}
+>
+  <div class="container">
+    <div class="article-header">
+      <div style="margin-bottom: 1rem;">
+        <a href={withBase('/projects')} style="font-size: 0.9rem; font-weight: 600;">← Back to Projects</a>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+        <span class="category-tag">{project.data.category}</span>
+        <span style="font-family: var(--font-mono); font-size: 0.84rem; color: var(--text-muted);">
+          {project.data.organization} · {project.data.period}
+        </span>
+      </div>
+
+      <h1>{project.data.title}</h1>
+      <p class="article-lead">{project.data.subtitle}</p>
+
+      <div class="metrics-grid" style="margin: 1.5rem 0 0;">
+        {
+          project.data.metrics.map((m) => (
+            <div class="metric-card">
+              <div class="metric-value">{m.value}</div>
+              <div class="metric-label">{m.label}</div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="stack-list" style="margin-top: 1.25rem;">
+        {project.data.stack.map((tech) => <span class="badge">{tech}</span>)}
+      </div>
+
+      {
+        (project.data.githubUrl || project.data.demoUrl) && (
+          <div class="hero-actions" style="margin-top: 1.25rem;">
+            {project.data.githubUrl && (
+              <a
+                href={project.data.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn"
+              >
+                View Repository ↗
+              </a>
+            )}
+            {project.data.demoUrl && (
+              <a
+                href={project.data.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+              >
+                Live Demo ↗
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+
+    <article class="prose">
+      <Content />
+    </article>
+  </div>
+</BaseLayout>

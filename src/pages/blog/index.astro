@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+import { withBase } from '../../utils/url';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const allTags = ['All', ...new Set(posts.flatMap((p) => p.data.tags))];
+---
+
+<BaseLayout
+  title={`Blog — ${profile.name}`}
+  description="Technical notes on production machine learning, data pipelines, sensor fusion, MLOps, and computer vision."
+>
+  <div class="container">
+    <div class="article-header">
+      <span class="category-tag">Engineering Notes</span>
+      <h1>Technical Blog</h1>
+      <p class="article-lead">
+        Architecture deep dives, real-time ML serving lessons, and scalable data engineering
+        patterns from production systems.
+      </p>
+    </div>
+
+    <div class="filter-bar" role="group" aria-label="Filter articles by tag">
+      {
+        allTags.map((tag, idx) => (
+          <button
+            type="button"
+            class:list={['filter-btn', { active: idx === 0 }]}
+            data-tag={tag}
+          >
+            {tag === 'All' ? 'All' : `#${tag}`}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="card-grid">
+      {
+        posts.map((post) => (
+          <a
+            href={withBase(`/blog/${post.id}`)}
+            class="card blog-card"
+            data-tags={post.data.tags.join(',')}
+          >
+            <div class="card-meta">
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString('en-CA', {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </time>
+              <span>{post.data.readingTime}</span>
+            </div>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+            <div class="stack-list">
+              {post.data.tags.map((tag) => (
+                <span class="badge">#{tag}</span>
+              ))}
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.blog-card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-tag');
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        cards.forEach((card) => {
+          const tags = (card.getAttribute('data-tags') || '').split(',');
+          const visible = selected === 'All' || tags.includes(selected);
+          card.style.display = visible ? 'flex' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

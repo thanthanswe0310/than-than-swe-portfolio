@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile, experience, education, skillGroups } from '../data/profile';
+---
+
+<BaseLayout
+  title={`About & Experience — ${profile.name}`}
+  description={profile.summary}
+>
+  <div class="container">
+    <div class="article-header">
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{profile.availability}</span>
+      </div>
+      <h1>About {profile.name}</h1>
+      <p class="article-lead">{profile.summary}</p>
+
+      <div class="hero-actions" style="margin-top: 1.5rem;">
+        <a href={`mailto:${profile.email}`} class="btn btn-primary">Email Me</a>
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" class="btn">
+          LinkedIn ↗
+        </a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" class="btn">
+          GitHub ↗
+        </a>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.9rem;">
+        Location: {profile.location} · Email: <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      </p>
+    </div>
+
+    <section class="section" style="margin-top: 2rem;">
+      <div class="section-header">
+        <h2 class="section-title">Professional Experience</h2>
+      </div>
+      <div class="timeline">
+        {
+          experience.map((item) => (
+            <div class="timeline-item">
+              <div class="timeline-head">
+                <h3 class="timeline-role">{item.role}</h3>
+                <span class="timeline-period">{item.period}</span>
+              </div>
+              <p class="timeline-org">
+                {item.company} · {item.location}
+              </p>
+              <ul class="timeline-list">
+                {item.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Technical Skills</h2>
+      </div>
+      <div class="skills-grid">
+        {
+          skillGroups.map((group) => (
+            <div class="skill-card">
+              <h3>{group.category}</h3>
+              <div class="stack-list">
+                {group.skills.map((skill) => (
+                  <span class="badge">{skill}</span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Education</h2>
+      </div>
+      <div class="card-grid">
+        {
+          education.map((edu) => (
+            <div class="skill-card">
+              <h3 style="margin-bottom: 0.35rem;">{edu.degree}</h3>
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">{edu.school}</p>
+              <p style="margin: 0.45rem 0 0; font-family: var(--font-mono); font-size: 0.84rem; color: var(--accent);">
+                {edu.score}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
